@@ -102,7 +102,7 @@ import { EnquiryModule } from "@/components/EnquiryModule";
 import { useMasters } from "@/hooks/use-masters";
 import { deriveCommission, deriveFinance } from "@/lib/field-config";
 import { istDate, isCompleted, workflowStatusOf } from "@/lib/overview-metrics";
-import { isPasswordLongEnough, PASSWORD_MIN_LENGTH_ERROR } from "@/lib/password-policy";
+import { isPasswordLongEnough, passwordsMatch, PASSWORD_MIN_LENGTH_ERROR } from "@/lib/password-policy";
 
 import {
   listVerificationPartners,
@@ -1820,7 +1820,7 @@ function StaffFormDialog({ onSubmit }: { onSubmit: (values: any) => Promise<void
           <Field label="Email (login)"><Input type="email" value={values.email} onChange={(e) => setValues({ ...values, email: e.target.value })} /></Field>
         </div>
         <Field label="Password (minimum 4 characters)">
-          <Input type="text" value={values.password} onChange={(e) => setValues({ ...values, password: e.target.value })} />
+          <Input type="password" autoComplete="new-password" value={values.password} onChange={(e) => setValues({ ...values, password: e.target.value })} />
         </Field>
         <Field label="Profile Photo URL (optional)">
           <Input value={values.profilePhotoUrl} onChange={(e) => setValues({ ...values, profilePhotoUrl: e.target.value })} />
@@ -1933,10 +1933,10 @@ function StaffPasswordDialog({
     <DialogContent className="max-w-md">
       <DialogHeader><DialogTitle>Reset password · {staff.full_name}</DialogTitle></DialogHeader>
       <Field label="New password (minimum 4 characters)">
-        <Input type="text" value={pwd} onChange={(e) => setPwd(e.target.value)} />
+        <Input type="password" autoComplete="new-password" value={pwd} onChange={(e) => setPwd(e.target.value)} />
       </Field>
       <Field label="Confirm new password">
-        <Input type="password" value={confirmPwd} onChange={(e) => setConfirmPwd(e.target.value)} />
+        <Input type="password" autoComplete="new-password" value={confirmPwd} onChange={(e) => setConfirmPwd(e.target.value)} />
       </Field>
       <DialogFooter>
         <Button variant="outline" onClick={onClose}>Cancel</Button>
@@ -1947,13 +1947,13 @@ function StaffPasswordDialog({
               toast.error(PASSWORD_MIN_LENGTH_ERROR);
               return;
             }
-            if (pwd !== confirmPwd) {
+            if (!passwordsMatch(pwd, confirmPwd)) {
               toast.error("Passwords do not match.");
               return;
             }
             setBusy(true);
             try {
-              await resetFn({ data: { id: staff.id, password: pwd } });
+              await resetFn({ data: { id: staff.id, password: pwd, confirmPassword: confirmPwd } });
               toast.success("Password updated");
               onClose();
             } catch (e: any) {

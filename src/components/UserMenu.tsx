@@ -23,7 +23,7 @@ import {
 import { toast } from "sonner";
 import { changeMyPassword } from "@/lib/profile.functions";
 import type { UserProfile } from "@/hooks/use-permissions";
-import { isPasswordLongEnough, PASSWORD_MIN_LENGTH_ERROR } from "@/lib/password-policy";
+import { isPasswordLongEnough, passwordsMatch, PASSWORD_MIN_LENGTH_ERROR } from "@/lib/password-policy";
 
 function initials(name: string) {
   return name
@@ -139,14 +139,14 @@ function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
       toast.error(PASSWORD_MIN_LENGTH_ERROR);
       return;
     }
-    if (pwd !== confirmPwd) {
+    if (!passwordsMatch(pwd, confirmPwd)) {
       toast.error("Passwords do not match.");
       return;
     }
 
     setBusy(true);
     try {
-      await changeFn({ data: { password: pwd } });
+      await changeFn({ data: { password: pwd, confirmPassword: confirmPwd } });
       toast.success("Password updated successfully.");
       onClose();
     } catch (e: any) {

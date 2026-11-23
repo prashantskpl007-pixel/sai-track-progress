@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { MIN_PASSWORD_LENGTH, PASSWORD_MIN_LENGTH_ERROR } from "@/lib/password-policy";
+import { MIN_PASSWORD_LENGTH, PASSWORD_MIN_LENGTH_ERROR, passwordsMatch } from "@/lib/password-policy";
 
 async function assertAdmin(ctx: { supabase: any; userId: string }) {
   const { data, error } = await ctx.supabase.rpc("has_any_role", {
@@ -152,11 +152,16 @@ export const updateStaff = createServerFn({ method: "POST" })
 
 export const resetStaffPassword = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { id: string; password: string }) =>
+  .inputValidator((data: { id: string; password: string; confirmPassword: string }) =>
     z
       .object({
         id: z.string().uuid(),
         password: z.string().min(MIN_PASSWORD_LENGTH, PASSWORD_MIN_LENGTH_ERROR),
+        confirmPassword: z.string().min(MIN_PASSWORD_LENGTH, PASSWORD_MIN_LENGTH_ERROR),
+      })
+      .refine((values) => passwordsMatch(values.password, values.confirmPassword), {
+        message: "Passwords do not match.",
+        path: ["confirmPassword"],
       })
       .parse(data),
   )

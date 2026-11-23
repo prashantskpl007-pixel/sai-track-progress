@@ -1,13 +1,22 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { MIN_PASSWORD_LENGTH, PASSWORD_MIN_LENGTH_ERROR } from "@/lib/password-policy";
+import { MIN_PASSWORD_LENGTH, PASSWORD_MIN_LENGTH_ERROR, passwordsMatch } from "@/lib/password-policy";
 
 /** Change the password of the currently signed-in user. */
 export const changeMyPassword = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { password: string }) =>
-    z.object({ password: z.string().min(MIN_PASSWORD_LENGTH, PASSWORD_MIN_LENGTH_ERROR) }).parse(d),
+  .inputValidator((d: { password: string; confirmPassword: string }) =>
+    z
+      .object({
+        password: z.string().min(MIN_PASSWORD_LENGTH, PASSWORD_MIN_LENGTH_ERROR),
+        confirmPassword: z.string().min(MIN_PASSWORD_LENGTH, PASSWORD_MIN_LENGTH_ERROR),
+      })
+      .refine((values) => passwordsMatch(values.password, values.confirmPassword), {
+        message: "Passwords do not match.",
+        path: ["confirmPassword"],
+      })
+      .parse(d),
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

@@ -32,7 +32,7 @@ import {
 import { useMasters, notifyMastersChanged, type MasterRole } from "@/hooks/use-masters";
 import { FieldConfigManager } from "@/components/FieldConfigManager";
 import { PermissionsManager } from "@/components/PermissionsManager";
-import { isPasswordLongEnough, PASSWORD_MIN_LENGTH_ERROR } from "@/lib/password-policy";
+import { isPasswordLongEnough, passwordsMatch, PASSWORD_MIN_LENGTH_ERROR } from "@/lib/password-policy";
 
 type Staff = Record<string, any>;
 
@@ -395,11 +395,11 @@ function StaffManager({ staff, onChanged }: { staff: Staff[]; onChanged: () => P
             <div className="space-y-3">
               <div className="space-y-2">
                 <Label>New password (minimum 4 characters)</Label>
-                <Input type="password" value={pwd} onChange={(e) => setPwd(e.target.value)} />
+                <Input type="password" value={pwd} onChange={(e) => setPwd(e.target.value)} autoComplete="new-password" />
               </div>
               <div className="space-y-2">
                 <Label>Confirm new password</Label>
-                <Input type="password" value={confirmPwd} onChange={(e) => setConfirmPwd(e.target.value)} />
+                <Input type="password" value={confirmPwd} onChange={(e) => setConfirmPwd(e.target.value)} autoComplete="new-password" />
               </div>
             </div>
             <DialogFooter>
@@ -411,13 +411,13 @@ function StaffManager({ staff, onChanged }: { staff: Staff[]; onChanged: () => P
                     toast.error(PASSWORD_MIN_LENGTH_ERROR);
                     return;
                   }
-                  if (pwd !== confirmPwd) {
+                  if (!passwordsMatch(pwd, confirmPwd)) {
                     toast.error("Passwords do not match.");
                     return;
                   }
                   setResetting(true);
                   try {
-                    await resetFn({ data: { id: pwdFor.id, password: pwd } });
+                    await resetFn({ data: { id: pwdFor.id, password: pwd, confirmPassword: confirmPwd } });
                     setPwdFor(null);
                     toast.success("Password reset successfully.");
                   } catch (e: any) {
@@ -519,8 +519,12 @@ function StaffDialog({
           <Button variant="outline" onClick={onClose}>Cancel</Button>
           <Button
             className="bg-gold-gradient text-gold-foreground shadow-gold"
-            disabled={saving || !userId || !fullName.trim() || !roleName || (!staff && !isPasswordLongEnough(password))}
+            disabled={saving || !userId || !fullName.trim() || !roleName || (!staff && !password)}
             onClick={async () => {
+              if (!staff && !isPasswordLongEnough(password)) {
+                toast.error(PASSWORD_MIN_LENGTH_ERROR);
+                return;
+              }
               setSaving(true);
               try {
                 await onSave({ fullName, userId, password, mobileNumber, designation, roleName, baseRole, isActive });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPasswordLongEnough } from "./password-policy";
+import { isPasswordLongEnough, passwordsMatch } from "./password-policy";
 
 describe("password policy", () => {
   it("accepts four-character passwords without complexity requirements", () => {
@@ -11,5 +11,10 @@ describe("password policy", () => {
 
   it("rejects passwords shorter than four characters", () => {
     expect(isPasswordLongEnough("123")).toBe(false);
+  });
+
+  it("requires the confirmation to match the new password", () => {
+    expect(passwordsMatch("staff01", "staff01")).toBe(true);
+    expect(passwordsMatch("staff01", "staff02")).toBe(false);
   });
 });

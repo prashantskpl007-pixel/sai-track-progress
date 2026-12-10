@@ -22,6 +22,7 @@ export type Database = {
           resolved_at: string
           resolved_by: string | null
         }
+        ComputedFields: never
         Insert: {
           alert_key: string
           customer_id?: string | null
@@ -57,6 +58,7 @@ export type Database = {
           entity_type: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_name?: string | null
@@ -88,6 +90,7 @@ export type Database = {
           id: string
           message: string
         }
+        ComputedFields: never
         Insert: {
           author_name?: string
           author_user_id?: string | null
@@ -129,7 +132,7 @@ export type Database = {
           commission_paid: number
           created_at: string
           current_status: Database["public"]["Enums"]["registration_status"]
-          custom_fields: Json
+          custom_fields: NonNullable<Json>
           customer_email: string | null
           customer_name: string
           deleted_at: string | null
@@ -153,6 +156,7 @@ export type Database = {
           service_charges: number | null
           source_agent: string | null
           source_commission: number
+          source_enquiry_id: string | null
           support_number: string | null
           token_number: string | null
           total_amount: number | null
@@ -164,6 +168,7 @@ export type Database = {
           work_type: string | null
           workflow_status: string | null
         }
+        ComputedFields: never
         Insert: {
           agreement_charges?: number | null
           agreement_downloaded_at?: string | null
@@ -178,7 +183,7 @@ export type Database = {
           commission_paid?: number
           created_at?: string
           current_status?: Database["public"]["Enums"]["registration_status"]
-          custom_fields?: Json
+          custom_fields?: NonNullable<Json>
           customer_email?: string | null
           customer_name: string
           deleted_at?: string | null
@@ -202,6 +207,7 @@ export type Database = {
           service_charges?: number | null
           source_agent?: string | null
           source_commission?: number
+          source_enquiry_id?: string | null
           support_number?: string | null
           token_number?: string | null
           total_amount?: number | null
@@ -227,7 +233,7 @@ export type Database = {
           commission_paid?: number
           created_at?: string
           current_status?: Database["public"]["Enums"]["registration_status"]
-          custom_fields?: Json
+          custom_fields?: NonNullable<Json>
           customer_email?: string | null
           customer_name?: string
           deleted_at?: string | null
@@ -251,6 +257,7 @@ export type Database = {
           service_charges?: number | null
           source_agent?: string | null
           source_commission?: number
+          source_enquiry_id?: string | null
           support_number?: string | null
           token_number?: string | null
           total_amount?: number | null
@@ -270,16 +277,24 @@ export type Database = {
             referencedRelation: "staff"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "customers_source_enquiry_id_fkey"
+            columns: ["source_enquiry_id"]
+            isOneToOne: true
+            referencedRelation: "enquiries"
+            referencedColumns: ["id"]
+          },
         ]
       }
       enquiries: {
         Row: {
           client_fees: number | null
           client_name: string
+          converted_customer_id: string | null
           created_at: string
           created_by: string | null
           created_by_name: string | null
-          custom_fields: Json
+          custom_fields: NonNullable<Json>
           deleted_at: string | null
           deleted_by: string | null
           deleted_by_name: string | null
@@ -294,13 +309,15 @@ export type Database = {
           updated_at: string
           work_type: string | null
         }
+        ComputedFields: never
         Insert: {
           client_fees?: number | null
           client_name: string
+          converted_customer_id?: string | null
           created_at?: string
           created_by?: string | null
           created_by_name?: string | null
-          custom_fields?: Json
+          custom_fields?: NonNullable<Json>
           deleted_at?: string | null
           deleted_by?: string | null
           deleted_by_name?: string | null
@@ -318,10 +335,11 @@ export type Database = {
         Update: {
           client_fees?: number | null
           client_name?: string
+          converted_customer_id?: string | null
           created_at?: string
           created_by?: string | null
           created_by_name?: string | null
-          custom_fields?: Json
+          custom_fields?: NonNullable<Json>
           deleted_at?: string | null
           deleted_by?: string | null
           deleted_by_name?: string | null
@@ -336,7 +354,15 @@ export type Database = {
           updated_at?: string
           work_type?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "enquiries_converted_customer_id_fkey"
+            columns: ["converted_customer_id"]
+            isOneToOne: true
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       field_configs: {
         Row: {
@@ -350,12 +376,13 @@ export type Database = {
           is_system: boolean
           label: string
           module: string
-          options: Json
+          options: NonNullable<Json>
           show_in_registration: boolean
           show_in_workflow: boolean
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           default_value?: string | null
@@ -367,7 +394,7 @@ export type Database = {
           is_system?: boolean
           label: string
           module?: string
-          options?: Json
+          options?: NonNullable<Json>
           show_in_registration?: boolean
           show_in_workflow?: boolean
           sort_order?: number
@@ -384,7 +411,7 @@ export type Database = {
           is_system?: boolean
           label?: string
           module?: string
-          options?: Json
+          options?: NonNullable<Json>
           show_in_registration?: boolean
           show_in_workflow?: boolean
           sort_order?: number
@@ -402,6 +429,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           field_config_id: string
@@ -440,6 +468,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -483,6 +512,7 @@ export type Database = {
           uploaded_by: string | null
           uploaded_by_name: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_id: string
@@ -530,6 +560,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -559,6 +590,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           base_role?: Database["public"]["Enums"]["app_role"]
           created_at?: string
@@ -590,6 +622,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -617,6 +650,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -644,6 +678,7 @@ export type Database = {
           message: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_id: string
@@ -681,6 +716,7 @@ export type Database = {
           updated_by: string | null
           updated_by_name: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_id: string
@@ -725,6 +761,7 @@ export type Database = {
           role_name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           can_add?: boolean
           can_delete?: boolean
@@ -769,6 +806,7 @@ export type Database = {
           user_id: string | null
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           designation?: string
@@ -810,6 +848,7 @@ export type Database = {
           status: Database["public"]["Enums"]["registration_status"]
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_id: string
@@ -843,6 +882,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -877,6 +917,7 @@ export type Database = {
           verification_remarks: string | null
           verification_time: string | null
         }
+        ComputedFields: never
         Insert: {
           actual_verification_date?: string | null
           assigned_at?: string | null
@@ -939,6 +980,7 @@ export type Database = {
           uploaded_by_name: string | null
           verification_case_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           document_type: Database["public"]["Enums"]["verification_document_type"]
@@ -981,6 +1023,71 @@ export type Database = {
     }
     Functions: {
       claim_first_admin: { Args: { _user_id: string }; Returns: boolean }
+      convert_enquiry_to_workflow: {
+        Args: {
+          _actor_user_id: string
+          _application_number: string
+          _customer_user_id: string
+          _enquiry_id: string
+          _registration: Json
+        }
+        Returns: {
+          agreement_charges: number | null
+          agreement_downloaded_at: string | null
+          agreement_pdf_path: string | null
+          agreement_type: string
+          application_number: string
+          appointment_date: string | null
+          appointment_location: string | null
+          appointment_time: string | null
+          assigned_staff_id: string | null
+          balance_amount: number | null
+          commission_paid: number
+          created_at: string
+          current_status: Database["public"]["Enums"]["registration_status"]
+          custom_fields: NonNullable<Json>
+          customer_email: string | null
+          customer_name: string
+          deleted_at: string | null
+          deleted_by: string | null
+          deleted_by_name: string | null
+          id: string
+          last_contacted_at: string | null
+          mobile_number: string
+          notes: string | null
+          other_charges: number | null
+          payment_amount: number | null
+          payment_date: string | null
+          payment_method: string | null
+          payment_received: number | null
+          payment_status: Database["public"]["Enums"]["payment_status"]
+          pending_item: string | null
+          property_address: string | null
+          registration_charges: number | null
+          registration_date: string
+          registration_handling_type: string | null
+          service_charges: number | null
+          source_agent: string | null
+          source_commission: number
+          source_enquiry_id: string | null
+          support_number: string | null
+          token_number: string | null
+          total_amount: number | null
+          updated_at: string
+          user_id: string | null
+          verification_noc_status: string | null
+          verification_partner_name: string | null
+          verification_partner_user_id: string | null
+          work_type: string | null
+          workflow_status: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "customers"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       effective_role_name: { Args: { _user_id: string }; Returns: string }
       find_applications_by_mobile: {
         Args: { _mobile: string }
